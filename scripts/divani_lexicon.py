@@ -41,10 +41,10 @@ GENRES = [
 LEXICON = [
     # --- FERMAN & BERAT RUKUN FORMULAS ---
     {"sigil": "هو", "rank": "", "dua": "", "ottoman": "هو / هو المعین / هو المغنی", "latin": "Hüve / Hüve'l-Mu'în / Hüve'l-Muğnî", "genre": "ferman", "meaning": "Da'vet (Tahmîd) rüknü: ferman ve beratların en tepesindeki ilâhî başlangıç remzi."},
-    {"sigil": "", "rank": "", "dua": "", "ottoman": "المظفر دائماً", "latin": "el-muzaffer dâiman", "genre": "ferman", "meaning": "Tuğra kürsüsünün (sere) sonunda yer alan sabit padişah dua ibaresi."},
+    {"sigil": "", "rank": "", "dua": "", "ottoman": "المظفر دائماً", "latin": "el-muzaffer dâiman", "genre": "ferman", "meaning": "Tuğra kürsüsünün (sere) sonunda yer alan döneme göre değişebilen duâ ibaresi."},
     {"sigil": "", "rank": "", "dua": "", "ottoman": "نشان شریف عالی‌شان سامی‌مکان سلطانی و طغرای غرای جهان‌ستان خاقانی حکمی اولدر که",
      "latin": "nişân-ı şerîf-i âlî-şân-ı sâmî-mekân-ı sultânî ve tuğrâ-yı garrâ-yı cihân-sitân-ı hâkânî hükmü oldur ki",
-     "genre": "berat", "meaning": "BERAT ayırıcı unvân/nişân rüknü (`plate_01` Hücre 4, `plate_07`): bu cümle varsa belge ferman değil berattır!"},
+     "genre": "berat", "meaning": "Klasik berat başlangıcı. Tevcih veya temlîk ibaresiyle birlikte değerlendirin (plate_01, plate_07)."},
     {"sigil": "", "rank": "", "dua": "", "ottoman": "بو برات همایونی ویردم و بیوردم که", "latin": "bu berât-ı hümâyûnu verdim ve buyurdum ki", "genre": "berat", "meaning": "Beratlarda tevcih ve emir rüknüne geçiş klişesi."},
     {"sigil": "", "rank": "", "dua": "", "ottoman": "بو بیتی شول موجب اوزره قلمه کلدی", "latin": "bu biti şol mûceb üzere kaleme geldi", "genre": "berat", "meaning": "XIV–XV. yüzyıl erken Osmanlı berat/mülknâmelerinde klasik 'nişân' öncesi kullanılan 'biti' formülü (Nejdet Gök 1997)."},
     {"sigil": "", "rank": "", "dua": "", "ottoman": "تملیک ایتدم / مملک و هبه ایتدم", "latin": "temlîk etdim / mümlik ü hibe etdim", "genre": "berat", "meaning": "Mülknâme (temlîknâme) belgelerinde mîrî arazinin mülk olarak verildiğini bildiren rükün (`plate_13`)."},
@@ -72,20 +72,20 @@ LEXICON = [
      "ottoman": "اقضی قضات المسلمین اولی ولات الموحدین معدن الفضل و الیقین",
      "latin": "akzâ kuzâti'l-müslimîn evlâ vülâti'l-muvahhidîn ma'denü'l-fazli ve'l-yakîn",
      "genre": "elkab", "meaning": "Kazasker ve Taht/Mevleviyet kadıları (İstanbul, Edirne, Bursa, Ankara vb.) elkâbı (`plate_05` no. 27, 40); duâsı: 'zîdet fezâilühû'."},
-    {"sigil": "", "rank": "kaza_kadi", "dua": "زید فضله",
-     "ottoman": "قدوت القضات و الحکام معدن الفضل و الکلام / مفخر القضات و الحکام",
-     "latin": "kıdvetü'l-kuzât ve'l-hükkâm / mefharü'l-kuzât ve'l-hükkâm ma'denü'l-fazli ve'l-kelâm",
-     "genre": "elkab", "meaning": "Sancak ve kaza kadıları elkâbı (`plate_06` Ferman II); duâsı: 'zîde fazlühû'."},
+    {"sigil": "", "rank": "kaza_kadi", "dua": "زید فضله / زید فضلهم",
+     "ottoman": "قدوت القضات و الحکام معدن الفضل و الکلام / مفخر القضات و الحکام / مفاخر القضات و الحکام",
+     "latin": "kıdvetü'l-kuzât ve'l-hükkâm ma'denü'l-fazli ve'l-kelâm / mefharü'l-kuzât ve'l-hükkâm / mefâhirü'l-kuzât ve'l-hükkâm",
+     "genre": "elkab", "meaning": "Sancak ve kaza kadıları için tekil duâ zîde fazlühû, çoğul duâ zîde fazlühüm şeklindedir. İkinci ferman suretinde çoğul biçim görülür (plate_06)."},
     {"sigil": "", "rank": "defterdar", "dua": "دام علوه",
      "ottoman": "افتخار الامراء و الاکابر مختار الکبراء و المفاخر",
      "latin": "iftihârü'l-ümerâ ve'l-ekâbir muhtârü'l-küberâ ve'l-mefâhir",
      "genre": "elkab", "meaning": "Defterdar elkâbı; duâsı: 'dâme ulüvvühû'."},
-    {"sigil": "", "rank": "darussaade_agasi", "dua": "دام علوه",
+    {"sigil": "", "rank": "darussaade_agasi", "dua": "دام علوه / زید علوه",
      "ottoman": "افتخار الخواص و المقربین معتمد الملوک و السلاطین مختار العز و التمکین",
      "latin": "iftihârü'l-havâss ve'l-mukarrebîn mu'temedü'l-mülûk ve's-selâtîn muhtârü'l-izzi ve't-temkîn",
      "genre": "elkab", "meaning": "Dârüssaâde Ağası ve saray ağaları elkâbı (`plate_05` no. 29; `plate_06` Ferman I)."},
     {"sigil": "", "rank": "cavus_subasi_aga", "dua": "زید قدره / زید مجده",
-     "ottoman": "قدوت الاماجد و الاعیان / قدوت الامائل و الاقران",
+     "ottoman": "قدوت الاماجد و الاعیان / قدوت الاماثل و الاقران",
      "latin": "kıdvetü'l-emâcid ve'l-a'yân / kıdvetü'l-emâsil ve'l-akrân",
      "genre": "elkab", "meaning": "Dergâh-ı âlî çavuşu, müteferrika, subaşı ve ağalar elkâbı; duâsı: 'zîde kadrühû / zîde mecdühû'."},
 
@@ -94,14 +94,17 @@ LEXICON = [
     {"sigil": "", "rank": "vezir_beylerbeyi", "dua": "دام اقباله", "ottoman": "دام اقباله", "latin": "dâme ikbâlühû", "genre": "dua", "meaning": "Beylerbeyi ve vezirlere mahsus duâ rüknü."},
     {"sigil": "", "rank": "sancakbeyi", "dua": "دام عزه", "ottoman": "دام عزه", "latin": "dâme izzühû", "genre": "dua", "meaning": "Sancakbeylerine (mîrlivâ) mahsus duâ rüknü."},
     {"sigil": "", "rank": "mevleviyet_kadi", "dua": "زیدت فضائله", "ottoman": "زیدت فضائله", "latin": "zîdet fezâilühû", "genre": "dua", "meaning": "Mevleviyet kadıları ve büyük ulemâya mahsus duâ (`plate_05` no. 41)."},
-    {"sigil": "", "rank": "kaza_kadi", "dua": "زید فضله", "ottoman": "زید فضله", "latin": "zîde fazlühû", "genre": "dua", "meaning": "Kaza kadılarına mahsus duâ."},
-    {"sigil": "", "rank": "cavus_subasi_aga", "dua": "زید قدره", "ottoman": "زید قدره / زید مجده", "latin": "zîde kadrühû / zîde mecdühû", "genre": "dua", "meaning": "Çavuş, subaşı, kethüdâ ve sipâhîlere mahsus duâ."},
+    {"sigil": "", "rank": "kaza_kadi", "dua": "زید فضله / زید فضلهم", "ottoman": "زید فضله / زید فضلهم", "latin": "zîde fazlühû / zîde fazlühüm", "genre": "dua", "meaning": "Kaza kadılarına mahsus duâ."},
+    {"sigil": "", "rank": "cavus_subasi_aga", "dua": "زید قدره / زید مجده", "ottoman": "زید قدره / زید مجده", "latin": "zîde kadrühû / zîde mecdühû", "genre": "dua", "meaning": "Çavuş, subaşı, kethüdâ ve sipâhîlere mahsus duâ."},
+
+    {"sigil": "", "rank": "defterdar", "dua": "دام علوه", "ottoman": "دام علوه", "latin": "dâme ulüvvühû", "genre": "dua", "meaning": "Defterdar duâsı. Bu kalıp saray ağaları için de kullanılabilir."},
+    {"sigil": "", "rank": "darussaade_agasi", "dua": "دام علوه / زید علوه", "ottoman": "دام علوه / زید علوه", "latin": "dâme ulüvvühû / zîde ulüvvühû", "genre": "dua", "meaning": "Dârüssaâde Ağası ve saray ağaları için duâ örnekleri."},
 
     # --- MUHIMME DEFTERI (DIVANI KIRMASI) ---
     {"sigil": "", "rank": "", "dua": "", "ottoman": "بکلربکیسنه و قاضیسنه حکم که", "latin": "... beylerbeyisine ve ... kadısına hüküm ki", "genre": "muhimme", "meaning": "Mühimme ve Ahkâm defterlerinde tuğra ve elkâb yerine kullanılan kısa başlık (`plate_08`)."},
     {"sigil": "", "rank": "", "dua": "", "ottoman": "سدهٔ سعادتمه مکتوب گوندروب", "latin": "südde-i saâdetime mektûb gönderüb", "genre": "muhimme", "meaning": "Mühimme hükümlerinde taşradan merkeze gelen arzı nakleden giriş ibaresi."},
-    {"sigil": "یازندی", "rank": "", "dua": "", "ottoman": "یازندی / چاوشه ویرلدی", "latin": "yazıldı / ... çavuşa verildi", "genre": "muhimme", "meaning": "Mühimme hükmünün tepesindeki temize çekilme ve ulak teslim kaydı."},
-    {"sigil": "", "rank": "", "dua": "", "ottoman": "بطبطال / کیدمدی / ترقین اولندی", "latin": "battâl / gitmedi / terkîn olundı", "genre": "muhimme", "meaning": "İptal edilen Mühimme hükmü kenar şerhi."},
+    {"sigil": "یازلدی / یازیلدی", "rank": "", "dua": "", "ottoman": "یازلدی / یازیلدی / چاوشه ویرلدی", "latin": "yazıldı / ... çavuşa verildi", "genre": "muhimme", "meaning": "Mühimme hükmünün tepesindeki temize çekilme ve ulak teslim kaydı."},
+    {"sigil": "", "rank": "", "dua": "", "ottoman": "بطال / کیدمدی / ترقین اولندی", "latin": "battâl / gitmedi / terkîn olundı", "genre": "muhimme", "meaning": "İptal edilen Mühimme hükmü kenar şerhi."},
 
     # --- BUYURULDU & HATT-I HUMAYUN ---
     {"sigil": "بیورلدی", "rank": "", "dua": "", "ottoman": "بیورلدی / دیوان همایونمدن بیورلدی", "latin": "buyuruldu / Dîvân-ı Hümâyûnumdan buyuruldu", "genre": "buyuruldu", "meaning": "Sadrazam veya beylerbeyi emirlerinin sonundaki iri Divânî buyuruldu çekmesi (`plate_09`)."},
@@ -110,16 +113,19 @@ LEXICON = [
     {"sigil": "", "rank": "", "dua": "", "ottoman": "منظورم اولمشدر", "latin": "manzûrum olmuşdur", "genre": "hatti_humayun", "meaning": "'Tarafımdan görülmüştür' anlamında padişah Hatt-ı Hümâyûn ibaresi."},
 
     # --- WRITTEN DATE FORMULAS ---
-    {"sigil": "", "rank": "", "dua": "", "ottoman": "تحریراً فی اوائل / اواسط / اواخر شهر", "latin": "tahrîren fî evâili / evâsıtı / evâhiri şehri ...", "genre": "tarih", "meaning": "Ferman ve berat tarih satırı: evâil (1–10), evâsıt (11–20), evâhir (21–30)."},
+    {"sigil": "", "rank": "", "dua": "", "ottoman": "تحریراً فی اوائل / اواسط / اواخر شهر", "latin": "tahrîren fî evâili / evâsıtı / evâhiri şehri ...", "genre": "tarih", "meaning": "Ferman ve berat tarih satırı: evâil (1–10), evâsıt (11–20), evâhir (21–29/30)."},
     {"sigil": "غره / سلخ", "rank": "", "dua": "", "ottoman": "غره / سلخ", "latin": "gurre (1. gün) / selh (29 veya 30. son gün)", "genre": "tarih", "meaning": "Ayın ilk ve son günü için kullanılan tarih terimleri."},
 ]
+
+
+DUA_LATIN = {item["rank"]: item["latin"] for item in LEXICON if item["genre"] == "dua"}
 
 
 def to_rasm(s: str, loose: bool = False) -> str:
     out = []
     for ch in unicodedata.normalize("NFKC", s):
         cat = unicodedata.category(ch)
-        if cat.startswith(("M", "C", "Z")) or ch in ("-", "/", ".", "،", "؛"):
+        if cat.startswith(("M", "C", "Z")) or ch in ("ـ", "-", "/", ".", "،", "؛"):
             continue
         r = RASM_MAP.get(ch, ch)
         if loose:
@@ -214,7 +220,7 @@ def search_lexicon(rasm_q: str = None, sigil_q: str = None, elkab_q: str = None,
                 continue
             dk = _search_key(dua_q)
             dr = to_rasm(dua_q, loose=not strict)
-            hay = _search_key(f"{item['rank']} {item['dua']} {item['latin']} {item['meaning']}")
+            hay = _search_key(f"{item['rank']} {item['dua']} {DUA_LATIN[item['rank']]}")
             if not ((dk and dk in hay) or (dr and dr in to_rasm(item["dua"], loose=not strict))):
                 continue
             rank_score, match_type = 1, "dua"
@@ -246,7 +252,7 @@ def lint_ottoman_unicode(text: str) -> dict:
     }
     for d in range(0x06F0, 0x06FA):
         FORBIDDEN[chr(d)] = (f"Persian digit {chr(d)} (U+{d:04X})",
-                             f"Use Eastern Arabic-Indic digit {chr(d - 0x90)} (U+{d - 0x90:04X})")
+                             f"Use Arabic-Indic digit {chr(d - 0x90)} (U+{d - 0x90:04X})")
     violations = []
     for lineno, line in enumerate(text.splitlines(), 1):
         for col, ch in enumerate(line, 1):
@@ -284,7 +290,7 @@ def main():
             try:
                 with open(raw[1:], "r", encoding="utf-8") as f:
                     raw = f.read()
-            except OSError as exc:
+            except (OSError, UnicodeError) as exc:
                 ap.error(str(exc))
         res = lint_ottoman_unicode(raw)
         print(json.dumps(res, ensure_ascii=False, indent=2))

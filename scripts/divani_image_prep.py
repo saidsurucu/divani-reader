@@ -193,15 +193,25 @@ def make_overview_grid(img: Image.Image, out_path: str, step_pct: int = 10, max_
     return {"mode": "overview", "output": os.path.abspath(out_path), "overview_size": [w, h], "source_size": [orig_w, orig_h]}
 
 
+def _slice_bounds(length: int, count: int, index: int, overlap: float):
+    """Adjacent windows share 'overlap' of their span, rounded to whole pixels."""
+    if not 0 <= overlap < 1:
+        raise ValueError("--overlap must be in [0, 1).")
+    if not overlap:
+        return index * length // count, (index + 1) * length // count
+    # The first window contributes its full span and each subsequent one only its stride.
+    span = length / (1 + (count - 1) * (1 - overlap))
+    stride = span * (1 - overlap)
+    return round(index * stride), round(index * stride + span)
+
+
 def make_strips(img: Image.Image, out_dir: str, prefix: str, strips: int = 6, overlap: float = 0.18) -> dict:
     if not 1 <= strips <= img.height:
         raise ValueError("--strips must be between 1 and the image height.")
     w, h = img.size
-    pad = int((h / float(strips)) * overlap)
     outputs = []
     for i in range(strips):
-        y0 = max(0, i * h // strips - (pad if i > 0 else 0))
-        y1 = min(h, (i + 1) * h // strips + (pad if i < strips - 1 else 0))
+        y0, y1 = _slice_bounds(h, strips, i, overlap)
         out_file = os.path.join(out_dir, f"{prefix}_strip_{i+1:02d}_y{int(y0*100/h):02d}-{int(y1*100/h):02d}.png")
         img.crop((0, y0, w, y1)).save(out_file)
         outputs.append({"strip": i + 1, "y_pct": [round(y0 * 100 / h, 1), round(y1 * 100 / h, 1)], "path": os.path.abspath(out_file)})
@@ -212,12 +222,10 @@ def make_columns(img: Image.Image, out_dir: str, prefix: str, columns: int = 3, 
     if not 1 <= columns <= img.width:
         raise ValueError("--columns must be between 1 and the image width.")
     w, h = img.size
-    pad = int((w / float(columns)) * overlap)
     outputs = []
     for rtl_idx in range(columns):
         ltr_i = columns - 1 - rtl_idx
-        x0 = max(0, ltr_i * w // columns - (pad if ltr_i > 0 else 0))
-        x1 = min(w, (ltr_i + 1) * w // columns + (pad if ltr_i < columns - 1 else 0))
+        x0, x1 = _slice_bounds(w, columns, ltr_i, overlap)
         out_file = os.path.join(out_dir, f"{prefix}_rtl_col_{rtl_idx+1:02d}_x{int(x0*100/w):02d}-{int(x1*100/w):02d}.png")
         img.crop((x0, 0, x1, h)).save(out_file)
         outputs.append({"rtl_column": rtl_idx + 1, "x_pct": [round(x0 * 100 / w, 1), round(x1 * 100 / w, 1)], "path": os.path.abspath(out_file)})
@@ -231,10 +239,11 @@ def make_crop(img: Image.Image, out_path: str, box_str: str, upscale: float = 2.
     x0p, y0p, x1p, y1p = parts
     if not (0.0 <= x0p < x1p <= 100.0 and 0.0 <= y0p < y1p <= 100.0):
         raise ValueError(f"Invalid --box '{box_str}': require 0 <= x0 < x1 <= 100 and 0 <= y0 < y1 <= 100.")
+    img = rotate_clockwise(img, rotate)
     w, h = img.size
     x0, y0 = int(w * x0p / 100.0), int(h * y0p / 100.0)
     x1, y1 = max(x0 + 1, int(w * x1p / 100.0)), max(y0 + 1, int(h * y1p / 100.0))
-    crop = rotate_clockwise(img.crop((x0, y0, x1, y1)), rotate)
+    crop = img.crop((x0, y0, x1, y1))
     if not math.isfinite(upscale) or upscale <= 0:
         raise ValueError("--upscale must be positive.")
     if upscale != 1.0:
@@ -247,6 +256,9 @@ def process(args):
     os.makedirs(args.out_dir, exist_ok=True)
     base_stem = os.path.splitext(os.path.basename(args.input))[0] + f"_p{args.page}"
     raw_img = load_page_image(args.input, page=args.page, dpi=args.dpi)
+    original_size = list(raw_img.size)
+    # Gutter detection, folio order, grid and crop all use the same upright scan.
+    raw_img = rotate_clockwise(raw_img, args.rotate)
 
     targets = []
     gutter_pct = None
@@ -268,7 +280,7 @@ def process(args):
         "rotate_deg": args.rotate,
         "channel": args.channel,
         "bg_normalize": args.bg_normalize,
-        "original_size": list(raw_img.size),
+        "original_size": original_size,
         "split_spread": args.split_spread,
         "gutter_x_pct": gutter_pct,
         "folios": [],
@@ -278,16 +290,19 @@ def process(args):
         deskew_ang = 0.0
         if args.deskew:
             folio_raw, deskew_ang = deskew_image(folio_raw)
+            stem += "_deskew"
         if args.raw:
             enh = folio_raw
             stem += "_raw"
         else:
             enh = enhance_ink(folio_raw, contrast=args.contrast, sharpness=args.sharpness,
                               channel=args.channel, bg_normalize=args.bg_normalize)
+            if args.channel != "rgb":
+                stem += f"_{args.channel}"
+            if args.bg_normalize:
+                stem += "_bg"
         if args.rotate:
             stem += f"_rot{args.rotate}"
-            if args.mode != "crop":
-                enh = rotate_clockwise(enh, args.rotate)
         f_rep = {"folio": stem, "size": list(enh.size), "deskew_deg": deskew_ang, "outputs": []}
 
         if args.mode in ("all", "overview"):
@@ -299,8 +314,12 @@ def process(args):
             f_rep["outputs"].append(make_columns(enh, args.out_dir, stem, columns=args.columns, overlap=args.overlap))
         if args.mode == "crop":
             tag = args.box.replace(",", "_").replace(".", "p")
+            if args.upscale != 2.5:
+                tag += f"_x{args.upscale}"
             cr_path = os.path.join(args.out_dir, f"{stem}_crop_{tag}.png")
-            f_rep["outputs"].append(make_crop(enh, cr_path, args.box, upscale=args.upscale, rotate=args.rotate))
+            crop = make_crop(enh, cr_path, args.box, upscale=args.upscale)
+            crop["rotate_deg"] = args.rotate
+            f_rep["outputs"].append(crop)
         report["folios"].append(f_rep)
 
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -318,14 +337,14 @@ def main():
     ap.add_argument("--deskew", action="store_true")
     ap.add_argument("--strips", type=int, default=6, help="Horizontal strip count (default: 6 for tall fermans)")
     ap.add_argument("--columns", type=int, default=3)
-    ap.add_argument("--overlap", type=float, default=0.18, help="Fractional overlap (default: 0.18 for rising Divani lines)")
-    ap.add_argument("--box", help="Percentage bounding box 'x0,y0,x1,y1' (0..100) for --mode crop")
+    ap.add_argument("--overlap", type=float, default=0.18, help="Fraction of a strip or column shared with its neighbor (default: 0.18)")
+    ap.add_argument("--box", help="Percentages 'x0,y0,x1,y1' (0..100) on the same rotated, split, deskewed folio as the overview grid")
     ap.add_argument("--upscale", type=float, default=2.5)
     ap.add_argument("--max-side", type=int, default=2600, help="Max pixel dimension for overview grid (default: 2600)")
     ap.add_argument("--channel", choices=["rgb", "gray", "red"], default="rgb")
     ap.add_argument("--bg-normalize", action="store_true")
     ap.add_argument("--raw", action="store_true")
-    ap.add_argument("--rotate", type=int, choices=[0, 90, 180, 270], default=0)
+    ap.add_argument("--rotate", type=int, choices=[0, 90, 180, 270], default=0, help="Rotate scan clockwise before splitting or cropping")
     ap.add_argument("--contrast", type=float, default=1.35)
     ap.add_argument("--sharpness", type=float, default=1.6)
     args = ap.parse_args()

@@ -1,8 +1,8 @@
-# Divânî, Celî Divânî ve Divânî Kırması Harf Anatomisi ve İstif Yasaları
+# Divânî, Celî Divânî ve Divânî Kırması Harf Anatomisi ve İstif
 
-*(Kaynaklar: Ali Alparslan, TDV İA "Divânî"; Murat Okumuş 2018 [YÖK #519343]; Yunus Emre Çelik 2024 [YÖK #857446]; Abdurrahim Kahya 2026 [YÖK #994953]; Dr. Ali Aktan s. 361–373; Mahmud Bedreddin Yazır 1983; Zafer Şık 2019)*
+*(Kaynaklar: Ali Alparslan, TDV İA [Divanî](https://islamansiklopedisi.org.tr/divani); Murat Okumuş 2018 [YÖK #519343]; Yunus Emre Çelik 2024 [YÖK #857446]; Abdurrahim Kahya 2026 [YÖK #994953]; Dr. Ali Aktan s. 361–373; Mahmud Bedreddin Yazır 1983; Zafer Şık 2019)*
 
-Görsel karşılaştırma levhaları (`read_file` ile açın):
+## Görsel karşılaştırma levhaları
 - [plate_01_divani_celi_divani_alfabe_ve_ozellikler.png](../resources/plates/plate_01_divani_celi_divani_alfabe_ve_ozellikler.png) (TDV İA Divânî özeti, Mehmed İzzet *Hutût-ı Osmâniyye* Sâde Divânî meşki ve Celî Divânî alfabesi + Nişân cümlesi + Rik'a okunuşu)
 - [plate_02_yazir_1983_divani_harf_tablolari.png](../resources/plates/plate_02_yazir_1983_divani_harf_tablolari.png) (Yazır 1983 karşılaştırmalı tabloları — her levhada **en üst satır Divânî** şekilleridir)
 - [plate_03_divani_mesk_celi_istif_ve_kirma.png](../resources/plates/plate_03_divani_mesk_celi_istif_ve_kirma.png) (Divânî satır alıştırmaları, Celî Divânî istifi, BOA Divânî Kırması örneği ve Hicrî ay kısaltmaları)
@@ -15,7 +15,7 @@ Görsel karşılaştırma levhaları (`read_file` ile açın):
 
 1. **Adi (Sâde) Divânî (`plate_01` Hücre 3, `plate_06`):**
    - Standart ferman, hüküm, ilâm ve ahidnâme gövde yazısıdır.
-   - **Harekesizdir** (yalnız noktalar konur); satırlar sağdan sola ilerledikçe son kısımda belirgin biçimde **yukarı doğru yükselir (*sefine / kayık kavsi*)**.
+   - Genellikle harekesizdir. Satırlar sağdan sola ilerledikçe son kısımda belirgin biçimde **yukarı doğru yükselir (*sefine / kayık kavsi*)**.
 2. **Celî Divânî (`plate_01` Hücre 1 & 4, `plate_03` Hücre 4):**
    - Yüksek rütbeli devlet adamlarına verilen beratların *nişân* satırlarında, padişah nâmelerinde ve yüksek fermanlarda kullanılır.
    - Geniş ağızlı kalemle ve **bol harekeli + tezyînî (süsleyici) işaretli** yazılır; kelimeler iki-üç katlı yoğun bir şerit halinde iç içe istiflenir, satır aralarında boşluk bırakılmaz (sonradan kelime eklenerek tahrifat yapılmasını önler).
@@ -25,12 +25,12 @@ Görsel karşılaştırma levhaları (`read_file` ile açın):
 
 ---
 
-## 2. Divânî Duktusunun 7 Temel Paleografik Yasası
+## 2. Kalem izini takip etmek için yedi ipucu
 
 1. **Sola-Yukarı Yükselen Satır Sonları (*Sefine Kavsi*):**
-   - Siyakatte uzatmalar (*medd*) dümdüz yatay çekilirken, Divânî'de satır düz başlar ve **sol uca yaklaştıkça sivri bir yay çizerek yukarı doğru şahlanır**. Çok satırlı fermanlarda kesit (`strips`) alırken satırın sol ucunun bir üst hizaya çıktığını unutmayın!
+   - Divânî satırının **sol ucu yay çizerek yukarı yükselebilir**. Çok satırlı fermanlarda kesit (`strips`) alırken satırın sol ucunun bir üst hizaya çıktığını unutmayın!
 2. **Bitişmeyen Harflerin (`ا، د، ذ، ر، ز، و`) Sola Bitişmesi:**
-   - Normal imlada kendisinden sonraki harfe bağlanmayan **`ا، د، ذ، ر، ز، و`** harfleri Divânî'de alt uçlarından ince bir kavisle hemen soldaki harfe veya sonraki kelimeye bitiştirilir (`plate_01` s. 445).
+   - Normal imlada kendisinden sonraki harfe bağlanmayan **`ا، د، ذ، ر، ز، و`** harfleri Divânî'de alt uçlarından ince bir kavisle hemen soldaki harfe veya sonraki kelimeye bitiştirilebilir (`plate_01` s. 445).
 3. **Elif Zülfesi ve Sola Eğim:**
    - Dikey harfler (`ا، ل، ک، ط، ظ`) tam dik değil, üstten sağa-alttan sola doğru hafif meyilli durur. Başta/müstakil **`ا` (*elif*)** tepesinde sağa dönük belirgin bir **zülfe (çengel)** taşır; kelime sonunda veya `لا` içinde aşağı doğru uzayıp sola kıvrılabilir.
 4. **Kef (`ک/گ`) Sereni ve Kavisli Gövde:**
@@ -40,7 +40,7 @@ Görsel karşılaştırma levhaları (`read_file` ile açın):
 6. **Kelime Sonu `ه` (*Güzel He*) Bayrağı ve `ت` Ayrımı:**
    - Kelime sonundaki bitişik `ه` (`اولنه`, `مزبوره`, `محروسه`) çoğu kez kapalı yuvarlak değil, aşağı-sola inip yukarı kıvrılan küçük bir **flama/kemer** veya keskin çengel şeklinde yazılır (`plate_05` hücre 4–5).
 7. **Celî Divânî Süsleme (*Tezyînât*) Tuzağı — Harf Sanmayın!**
-   - Celî Divânî'de boşlukları doldurmak için noktasız harflerin (`ح، س، ص، ط، ع، ک، م، ه`) altına/üstüne konan **minyatür harf işaretleri (*hurûf-ı mühmele*)**, virgül benzeri **tırnaklar**, **tirfiller / mimli tirfiller** ve harekeler **okunuşa yeni harf eklemez!** Önce ana kalın kalem iskeletini takip edin, ince kalem dolgularını ikinci aşamada hareke olarak okuyun (`plate_12`).
+   - Celî Divânî'de boşlukları doldurmak için noktasız harflerin (`ح، س، ص، ط، ع، ک، م، ه`) altına/üstüne konan **minyatür harf işaretleri (*hurûf-ı mühmele*)**, virgül benzeri **tırnaklar**, **tirfiller / mimli tirfiller** ve harekeler **okunuşa yeni harf eklemez!** Önce kalın kalemle yazılan gövdeyi takip edin. Sonra ince işaretlerin nokta, hareke veya süsleme olup olmadığını belirleyin (`plate_12`).
 
 ---
 
@@ -52,6 +52,6 @@ Görsel karşılaştırma levhaları (`read_file` ile açın):
    - Murat Okumuş (2018 `#519343`) analizine göre Celî Divânî'de `ا` ve `ل` tepesindeki **çengel zülfe** veya **çentik zülfe** bazen bir önceki harfin kuyruğundan (`و` veya `ن` çanağının yükselen ucundan) kesintisiz devam ettirilerek çekilir (`plate_11` Hücre 3, *berat nişan satırı*) — bunu fazladan bir harf sanmayın.
    - Başta ve ortada `ک/گ` (*kef/gâf*) sereni aynı berat satırı içinde boşluğa göre **3 noktadan 13 nokta uzunluğa** kadar uzatılabilir (`plate_11` Hücre 4–5); ortadaki `ک` çoğu kez dik bir `ا` gibi yükselip tepeden yatık `S` sereni alır.
 3. **Celî Divânî "İskelet Soyma" (*Ornament Stripping*) Yöntemi (`plate_12` Hücre 1–6):**
-   - Abdurrahim Kahya (2026 `#994953`) tezindeki karşılaştırmalı soyma levhalarında (`plate_12` Hücre 4–6: Kâmil Akdik, İsmail Hakkı Altunbezer, Hâmid Aytaç, Halîm Özyazıcı) görüldüğü üzere, Celî Divânî istifindeki çizgilerin yaklaşık **%35–45'i** ince hareke kalemiyle sonradan eklenen dolgulardır:
+   - Abdurrahim Kahya (2026 `#994953`) örneklerinde aynı istifin süslemeli ve sade biçimlerini karşılaştırın (`plate_12` hücre 4–6). İki görüntüde de kalan çizgileri ana gövdeyi belirlemek için kullanın.
      - **Mühmel Harfler (`plate_12` Hücre 1–2):** Noktasız olduğunu teyit etmek üzere ana harfin altına/üstüne konan minyatür `ح، س، ص، ط، ع، ک، م، ه` işaretleridir.
      - **Tirfil ve Mimli Tirfil (`plate_12` Hücre 3):** Boşluk dolduran `v` / yonca biçimli *tirfil* ile altında küçük `م` kuyruğu taşıyan *mimli tirfil* tamamen tezyînîdir; kelimeye `و` veya `م` harfi eklemez!

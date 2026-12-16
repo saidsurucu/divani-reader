@@ -1,6 +1,6 @@
 # Divânî Reader — Osmanlı Divânî, Celî Divânî ve Divânî Kırması Agent Skill'i
 
-Osmanlı arşiv belgelerindeki **Adi Divânî**, **Celî Divânî** ve **Divânî Kırması (*Kırma Divânî*)** yazılarını okumak, diplomatik rükünlerine ayırmak, çeviriyazıya aktarmak ve **Arapça yazılı tarih (*evâil / evâsıt / evâhir*)** ile **Tuğra padişah saltanat dönemi** ve **elkâb–duâ uyumunu** denetlemek için hazırlanmış kapsamlı AI Agent Skill paketi.
+**Divânî Reader** (`divani-paleography`), Osmanlı belgelerinde Divânî, Celî Divânî ve Divânî Kırması yazılarını okumaya ve çeviriyazıya aktarmaya yardımcı olur. [SKILL.md](SKILL.md) görsel okuma sürecini anlatır. Python betikleri sayfayı kesitlere ayırır, aday kalıpları arar ve okunan metni denetler. Belgeyi görsel olarak okuma işi ajan tarafından yapılır.
 
 *Ferman (hüküm), berat (nişan), mülknâme (temlîknâme), adaletnâme, nâme-i hümâyûn, Mühimme / Ahkâm / Şikâyet defteri suretleri, sadrazam ve beylerbeyi buyurulduları (pençe ve sahh) ile hatt-ı hümâyûn* belgelerini kapsar. Arap harfli Osmanlıca çıktılarda [osmanlica-transkripsiyon](https://github.com/saidsurucu/osmanlica-transkripsiyon) Unicode standardını uygular.
 
@@ -21,9 +21,10 @@ divani-reader/
 ├── scripts/
 │   ├── divani_image_prep.py                                   # Büyük boy ferman şeritleme (%18-20 sefine kavsi örtüşmeli), çift varak Mühimme ayırma ve 2.5x tuğra/tarih kesiti
 │   ├── divani_lexicon.py                                      # Divân-ı Hümâyûn rükün klişeleri, Risâle-i Kavâlib elkâb-duâ eşleştirici, rasm çözücü ve Unicode linter
-│   └── divani_diplomatics_audit.py                            # Arapça yazılı tarih (evâil/evâsıt/evâhir) çözücü, 36 padişah Tuğra saltanat denetçisi ve ferman/berat/mühimme rükün doğrulayıcı
+│   └── divani_diplomatics_audit.py                            # Yazılı tarih, saltanat yılı, belge kalıbı ve muhatap denetimi
 └── tests/
-    └── test_divani.py                                         # Birim, görsel levha, bağlantı ve Unicode lint test paketi (unittest)
+    ├── test_divani.py                                         # Tarih, diplomatik, sözlük, levha, bağlantı ve Unicode denetimi
+    └── test_image_prep.py                                     # Döndürme, varak ayrımı, kesit ve örtüşme testleri
 ```
 
 ---
@@ -31,7 +32,7 @@ divani-reader/
 ## Komut Satırı Araçları (`scripts/`)
 
 ### 1. Görüntü Ön-İşleme ve Rükün Kesitleme (`divani_image_prep.py`)
-`numpy` gerektirmez; yalnızca Python standart kütüphanesi + `Pillow` (PDF girdileri için isteğe bağlı `pymupdf`) kullanır:
+Görüntüler için `Pillow`, PDF sayfaları için ayrıca `pymupdf` gerekir. Bu paketler kurulu değilse ve `uv` varsa aşağıdaki görüntü komutlarında `python3` yerine `uv run --isolated --no-project --with pillow --with pymupdf python` kullanabilirsiniz. Sözlük ve tarih betikleri yalnız Python standart kütüphanesini kullanır.
 
 ```bash
 # Büyük boy ferman/beratı sola yükselen sefine kavsini kesmeyecek %18 örtüşmeli 6 şeride böl:
@@ -47,10 +48,12 @@ python3 scripts/divani_image_prep.py ferman.tif \
   --out-dir /tmp/divani_out --mode crop --box "25,4,75,26" --upscale 2.5
 ```
 
+`--page 0` ilk sayfayı seçer. `--rotate` taramayı saat yönünde döndürür, ardından varaklar ayrılır. `--box` için seçilen varaktaki kılavuzun sol üstünden ölçülen yüzdeleri girin. Kesitte aynı `--rotate`, `--split-spread`, `--gutter-pct` ve `--deskew` ayarlarını koruyun. Farklı işleme ayarlarını karşılaştırırken ayrı çıktı klasörleri kullanın.
+
 ### 2. Divân-ı Hümâyûn Rükün Sözlüğü, Elkâb–Duâ Eşleştirici ve Unicode Linter (`divani_lexicon.py`)
 
 ```bash
-python3 scripts/divani_lexicon.py --elkab "اقضی قضات"            # Muhatap rütbesi ve zorunlu eşleşen duâ rüknü (زیدت فضائله)
+python3 scripts/divani_lexicon.py --elkab "اقضی قضات"            # Muhtemel makam ve duâ kalıbı (زیدت فضائله)
 python3 scripts/divani_lexicon.py --dua "دام اقباله"              # Duâ kalıbından muhatap zümresi tespiti (vezir / beylerbeyi)
 python3 scripts/divani_lexicon.py --rasm "توقیع رفیع همایون"      # Noktasız rasm iskeletiyle ferman/berat/mühimme klişesi arama
 python3 scripts/divani_lexicon.py --genre berat                   # Belge türüne göre rükün formülleri (ferman, berat, muhimme, buyuruldu...)
@@ -60,11 +63,11 @@ python3 scripts/divani_lexicon.py --lint @transkript.md           # Arapça U+06
 ### 3. Arapça Yazılı Tarih ve Tuğra Padişah Saltanat Denetçisi (`divani_diplomatics_audit.py`)
 
 ```bash
-# Ferman/berat sonundaki Arapça yazılı tarihi Hicrî gün aralığına, Milâdî tarihe ve tahttaki padişaha çevir:
+# Hicrî gün aralığını, yaklaşık Milâdî karşılığı ve o yılın padişah adaylarını bul
 python3 scripts/divani_diplomatics_audit.py parse-date \
   "تحریراً فی اواسط شهر صفر الخیر لسنه ثلاثه و تسعین و الف"
 
-# Tuğra–tarih anakronizmini (سبعین [70] ↔ تسعین [90] karışması), ferman vs berat nişân kuralını ve elkâb–duâ uyumunu denetle:
+# Tuğra sahibi ayrıca okunabildiyse yılı, nişân kalıbını ve muhatabın elkâb ve duâsını denetle
 python3 scripts/divani_diplomatics_audit.py audit '{
   "genre": "ferman",
   "tugra_sultan": "Mehmed IV",
@@ -76,12 +79,17 @@ python3 scripts/divani_diplomatics_audit.py audit '{
 }'
 ```
 
+Denetim H. 699–1341 aralığında çalışır. Aynı Hicrî yıldaki taht değişiklikleri için kesin gün tayini yapmaz. Bir tarih için `written_date` veya `hijri` kullanın. Bilinmeyen alanları atlayın. [Örnekler ve denetim sınırları](references/04_elkab_dua_written_dates_and_audit_examples.md) saltanat aralıklarını, makam kodlarını ve çıkış kodlarını açıklar.
+
 ---
 
 ## Testler
 
 ```bash
 python3 -B -m unittest discover -s tests -v
+
+# Pillow kurulu değilse görüntü testlerini de çalıştırmak için
+uv run --isolated --no-project --with pillow python -B -m unittest discover -s tests -v
 ```
 
 ---

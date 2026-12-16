@@ -4,7 +4,7 @@ divani_diplomatics_audit.py — Arabic Written Date Parser (Evâil/Evâsıt/Evâ
 
 Exit codes for `audit`:
   0 : All chronological and diplomatic checks passed
-  1 : Anachronism (Tuğra Sultan vs Hijri year) or diplomatic mismatch detected
+  1 : Anachronism, diplomatic mismatch or no applicable checks
   2 : Invalid CLI or JSON input
 """
 
@@ -21,15 +21,15 @@ HIJRI_MONTHS = (
     "Ramazân", "Şevvâl", "Zilkade", "Zilhicce",
 )
 
-# Complete Ottoman Sultan list with Hijri reign bounds (accession..end) and Tuğra formula
+# Year-level bounds. Tuğra strings are lookup aids, not diplomatic facsimiles.
 SULTANS = [
-    {"id": "Osman I", "aliases": ["osman i", "osman gazi"], "h_start": 699, "h_end": 726, "tugra": "عثمان بن ارطغرل"},
-    {"id": "Orhan", "aliases": ["orhan", "orhan gazi"], "h_start": 726, "h_end": 763, "tugra": "اورخان بن عثمان"},
+    {"id": "Osman I", "aliases": ["osman i", "i. osman", "osman gazi"], "h_start": 699, "h_end": 724, "tugra": None},
+    {"id": "Orhan", "aliases": ["orhan", "orhan gazi"], "h_start": 724, "h_end": 763, "tugra": "اورخان بن عثمان"},
     {"id": "Murad I", "aliases": ["murad i", "i. murad", "hudavendigar"], "h_start": 763, "h_end": 791, "tugra": "مراد بن اورخان"},
-    {"id": "Bayezid I", "aliases": ["bayezid i", "i. bayezid", "yildirim"], "h_start": 791, "h_end": 805, "tugra": "بایزید بن مراد"},
+    {"id": "Bayezid I", "aliases": ["bayezid i", "i. bayezid", "yildirim"], "h_start": 791, "h_end": 804, "tugra": "بایزید بن مراد"},
     {"id": "Mehmed I", "aliases": ["mehmed i", "i. mehmed", "celebi mehmed"], "h_start": 816, "h_end": 824, "tugra": "محمد بن بایزید خان"},
-    {"id": "Murad II", "aliases": ["murad ii", "ii. murad"], "h_start": 824, "h_end": 855, "tugra": "مراد بن محمد خان مظفر"},
-    {"id": "Mehmed II", "aliases": ["mehmed ii", "ii. mehmed", "fatih"], "h_start": 848, "h_end": 886, "tugra": "محمد بن مراد خان مظفر دائماً"},
+    {"id": "Murad II", "aliases": ["murad ii", "ii. murad"], "h_start": 824, "h_end": 855, "reigns": [[824, 848], [850, 855]], "tugra": "مراد بن محمد خان مظفر"},
+    {"id": "Mehmed II", "aliases": ["mehmed ii", "ii. mehmed", "fatih"], "h_start": 848, "h_end": 886, "reigns": [[848, 850], [855, 886]], "tugra": "محمد بن مراد خان مظفر دائماً"},
     {"id": "Bayezid II", "aliases": ["bayezid ii", "ii. bayezid"], "h_start": 886, "h_end": 918, "tugra": "بایزید بن محمد خان مظفر دائماً"},
     {"id": "Selim I", "aliases": ["selim i", "i. selim", "yavuz"], "h_start": 918, "h_end": 926, "tugra": "سلیم شاه بن بایزید خان المظفر دائماً"},
     {"id": "Suleyman I", "aliases": ["suleyman i", "i. suleyman", "kanuni"], "h_start": 926, "h_end": 974, "tugra": "سلیمان شاه بن سلیم شاه خان المظفر دائماً"},
@@ -37,7 +37,7 @@ SULTANS = [
     {"id": "Murad III", "aliases": ["murad iii", "iii. murad"], "h_start": 982, "h_end": 1003, "tugra": "مراد شاه بن سلیم شاه خان المظفر دائماً"},
     {"id": "Mehmed III", "aliases": ["mehmed iii", "iii. mehmed"], "h_start": 1003, "h_end": 1012, "tugra": "محمد بن مراد خان المظفر دائماً"},
     {"id": "Ahmed I", "aliases": ["ahmed i", "i. ahmed"], "h_start": 1012, "h_end": 1026, "tugra": "احمد بن محمد خان المظفر دائماً"},
-    {"id": "Mustafa I", "aliases": ["mustafa i", "i. mustafa"], "h_start": 1026, "h_end": 1032, "tugra": "مصطفی بن محمد خان المظفر دائماً"},
+    {"id": "Mustafa I", "aliases": ["mustafa i", "i. mustafa"], "h_start": 1026, "h_end": 1032, "reigns": [[1026, 1027], [1031, 1032]], "tugra": "مصطفی بن محمد خان المظفر دائماً"},
     {"id": "Osman II", "aliases": ["osman ii", "ii. osman", "genc osman"], "h_start": 1027, "h_end": 1031, "tugra": "عثمان بن احمد خان المظفر دائماً"},
     {"id": "Murad IV", "aliases": ["murad iv", "iv. murad"], "h_start": 1032, "h_end": 1049, "tugra": "مراد خان بن احمد خان المظفر دائماً"},
     {"id": "Ibrahim", "aliases": ["ibrahim", "sultan ibrahim"], "h_start": 1049, "h_end": 1058, "tugra": "ابراهیم خان بن احمد خان المظفر دائماً"},
@@ -53,7 +53,7 @@ SULTANS = [
     {"id": "Selim III", "aliases": ["selim iii", "iii. selim"], "h_start": 1203, "h_end": 1222, "tugra": "سلیم خان بن مصطفی المظفر دائماً"},
     {"id": "Mustafa IV", "aliases": ["mustafa iv", "iv. mustafa"], "h_start": 1222, "h_end": 1223, "tugra": "مصطفی خان بن عبدالحمید المظفر دائماً"},
     {"id": "Mahmud II", "aliases": ["mahmud ii", "ii. mahmud", "adli"], "h_start": 1223, "h_end": 1255, "tugra": "محمود خان بن عبدالحمید المظفر دائماً (عادلی)"},
-    {"id": "Abdulmecid", "aliases": ["abdulmecid", "abdulmecid i"], "h_start": 1255, "h_end": 1277, "tugra": "عبدالمجید خان بن محمود المظفر دائماً"},
+    {"id": "Abdulmecid", "aliases": ["abdulmecid", "abdulmecid i", "i. abdulmecid"], "h_start": 1255, "h_end": 1277, "tugra": "عبدالمجید خان بن محمود المظفر دائماً"},
     {"id": "Abdulaziz", "aliases": ["abdulaziz"], "h_start": 1277, "h_end": 1293, "tugra": "عبدالعزیز خان بن محمود المظفر دائماً"},
     {"id": "Murad V", "aliases": ["murad v", "v. murad"], "h_start": 1293, "h_end": 1293, "tugra": "مراد خان بن عبدالمجید المظفر دائماً"},
     {"id": "Abdulhamid II", "aliases": ["abdulhamid ii", "ii. abdulhamid"], "h_start": 1293, "h_end": 1327, "tugra": "عبدالحمید خان بن عبدالمجید المظفر دائماً (غازی)"},
@@ -62,23 +62,34 @@ SULTANS = [
 ]
 
 RANK_DUA_RULES = {
-    "sadrazam": ("ادام الله", "edamallahu", "دستور مکرم", "dustur"),
-    "vezir_beylerbeyi": ("دام اقباله", "dame ikbaluhu", "امیر الامراء", "emirul"),
-    "sancakbeyi": ("دام عزه", "dame izzuhu", "قدوت الامراء", "kidvetul umera"),
-    "mevleviyet_kadi": ("زیدت فضائله", "zidet fezailuhu", "اقضی قضات", "akza kuzat"),
-    "kaza_kadi": ("زید فضله", "zide fazluhu", "قدوت القضات", "مفخر القضات", "kuzat"),
-    "defterdar": ("دام علوه", "dame uluvvuhu", "افتخار الامراء", "iftiharul umera"),
-    "darussaade_agasi": ("دام علوه", "زید علوه", "uluvvuhu", "افتخار الخواص", "havass"),
-    "cavus_subasi_aga": ("زید قدره", "زید مجده", "zide kadruhu", "zide mecduhu", "الاماجد", "الامائل"),
+    "sadrazam": {"elkab": ("دستور مکرم", "dustur"), "dua": ("ادام الله", "edamallahu")},
+    "vezir_beylerbeyi": {"elkab": ("امیر الامراء", "emirul umera"), "dua": ("دام اقباله", "dame ikbaluhu")},
+    "sancakbeyi": {"elkab": ("قدوت الامراء", "kidvetul umera"), "dua": ("دام عزه", "dame izzuhu")},
+    "mevleviyet_kadi": {"elkab": ("اقضی قضات", "akza kuzat"), "dua": ("زیدت فضائله", "zidet fezailuhu")},
+    "kaza_kadi": {
+        "elkab": ("قدوت القضات", "مفخر القضات", "مفاخر القضات", "kidvetul kuzat", "mefharul kuzat", "mefahirul kuzat"),
+        "dua": ("زید فضله", "زید فضلهم", "zide fazluhu", "zide fazluhum"),
+    },
+    "defterdar": {"elkab": ("افتخار الامراء", "iftiharul umera"), "dua": ("دام علوه", "dame uluvvuhu")},
+    "darussaade_agasi": {
+        "elkab": ("افتخار الخواص", "iftiharul havass"),
+        "dua": ("دام علوه", "زید علوه", "dame uluvvuhu", "zide uluvvuhu"),
+    },
+    "cavus_subasi_aga": {
+        "elkab": ("قدوت الاماجد", "قدوت الاماثل", "kidvetul emacid", "kidvetul emasil"),
+        "dua": ("زید قدره", "زید مجده", "zide kadruhu", "zide mecduhu"),
+    },
 }
 
-VALID_GENRES = {"ferman", "berat", "muhimme", "buyuruldu", "hatti_humayun", "adaletname", "name_i_humayun"}
+REGISTER_GENRES = {"muhimme", "ahkam", "sikayet"}
+VALID_GENRES = REGISTER_GENRES | {"ferman", "berat", "mulkname", "buyuruldu", "hatti_humayun", "adaletname", "name_i_humayun"}
 
 
 def _fold(s: str) -> str:
     folded = s.replace("İ", "i").replace("I", "ı").lower().replace("ı", "i")
-    d = unicodedata.normalize("NFD", folded)
-    return "".join(c for c in d if not unicodedata.combining(c) and c not in ("'", "’", "‘", "-", "\u200c"))
+    # Preserve Arabic letters such as ئ (in اوائل and مائه) while folding Latin accents.
+    d = "".join(unicodedata.normalize("NFD", c) if "LATIN" in unicodedata.name(c, "") else c for c in folded)
+    return "".join(c for c in d if not unicodedata.combining(c) and c not in ("'", "’", "‘", "ʿ", "ʼ", "-", "\u200c", "ـ"))
 
 
 def _clean_ar(s: str) -> str:
@@ -113,305 +124,307 @@ def _hijri_to_greg(year: int, month: int, day: int) -> datetime.date:
 
 AR_MONTH_PATTERNS = [
     (5, ("جمادی الاول", "جمادی الاولی", "cemaziyelevvel", "cumadelula")),
-    (6, ("جمادی الاخر", "جمادی الاخره", "cemaziyelahir", "cumadelahire")),
-    (3, ("ربیع الاول", "rebiulevvel")),
-    (4, ("ربیع الاخر", "rebiulahir")),
-    (11, ("ذی القعده", "ذوالقعده", "zilkade", "zilka")),
-    (12, ("ذی الحجه", "ذوالحجه", "zilhicce")),
-    (1, ("محرم", "muharrem")),
+    (6, ("جمادی الاخر", "جمادی الاخره", "جمادی الثانیه", "cemaziyelahir", "cumadelahire")),
+    (3, ("ربیع الاول", "rebiulevvel", "rebiilevvel")),
+    (4, ("ربیع الاخر", "ربیع الثانی", "rebiulahir", "rebiilahir")),
+    (11, ("ذی القعده", "ذو القعده", "ذیالقعده", "ذوالقعده", "zilkade")),
+    (12, ("ذی الحجه", "ذو الحجه", "ذیالحجه", "ذوالحجه", "zilhicce")),
+    (1, ("محرم", "muharrem", "muharram")),
     (2, ("صفر", "safer")),
-    (7, ("رجب", "receb")),
+    (7, ("رجب", "receb", "recep")),
     (8, ("شعبان", "saban")),
     (9, ("رمضان", "ramazan")),
     (10, ("شوال", "sevval")),
 ]
 
-# Ordered longest-first so 'ثلاثمائه' / 'تسعین' match before 'ثلاث' / 'تسع'
+# Keep the full token intact before interpreting attached Arabic conjunctions and articles.
 AR_NUM_TOKENS = [
     ("ثلاثمائه", 300), ("ثلثمائه", 300), ("اربعمائه", 400), ("خمسمائه", 500),
     ("ستمائه", 600), ("سبعمائه", 700), ("ثمانمائه", 800), ("تسعمائه", 900),
     ("ماتین", 200), ("مئتین", 200), ("مائتین", 200), ("مائه", 100), ("مئه", 100),
-    ("الفین", 2000), ("الف", 1000), ("بین", 1000),
+    ("الفین", 2000), ("الف", 1000),
     ("عشرین", 20), ("ثلاثین", 30), ("ثلثین", 30), ("اربعین", 40), ("خمسین", 50),
     ("ستین", 60), ("سبعین", 70), ("ثمانین", 80), ("تسعین", 90),
     ("عشره", 10), ("عشر", 10),
     ("ثمانیه", 8), ("ثمان", 8), ("ثلاثه", 3), ("ثلاث", 3), ("ثلثه", 3), ("ثلث", 3),
     ("اربعه", 4), ("اربع", 4), ("خمسه", 5), ("خمس", 5), ("سته", 6), ("ست", 6),
     ("سبعه", 7), ("سبع", 7), ("تسعه", 9), ("تسع", 9),
-    ("اثنتین", 2), ("اثنین", 2), ("ثانی", 2),
+    ("اثنتین", 2), ("اثنین", 2), ("ثانی", 2), ("ثالث", 3), ("اثنا", 2), ("اثنی", 2),
     ("واحده", 1), ("واحد", 1), ("احدی", 1), ("احد", 1), ("اول", 1),
     ("رابع", 4), ("خامس", 5), ("سادس", 6), ("سابع", 7), ("ثامن", 8), ("تاسع", 9), ("عاشر", 10),
     ("حادی", 1),
 ]
 
 LATIN_NUM_TOKENS = [
-    ("dokuz yuz", 900), ("sekiz yuz", 800), ("yedi yuz", 700), ("alti yuz", 600),
-    ("tisamie", 900), ("semanemie", 800), ("sebamie", 700), ("sittemie", 600), ("hamsemie", 500),
-    ("elf", 1000), ("mie", 100),
+    ("dokuzyuz", 900), ("sekizyuz", 800), ("yediyuz", 700), ("altiyuz", 600),
+    ("tisamie", 900), ("selasemie", 300), ("erbaamie", 400), ("mieteyn", 200), ("semanemie", 800), ("sebamie", 700), ("sittemie", 600), ("hamsemie", 500),
+    ("elf", 1000), ("bin", 1000), ("mie", 100),
     ("tisin", 90), ("semanin", 80), ("sebin", 70), ("sittin", 60), ("hamsin", 50),
-    ("erbain", 40), ("selasin", 30), ("isrin", 20), ("asere", 10), ("aser", 10),
-    ("tisa", 9), ("semaniye", 8), ("seman", 8), ("seba", 7), ("sitte", 6),
+    ("erbain", 40), ("selasin", 30), ("isrin", 20), ("asere", 10), ("asir", 10), ("aser", 10),
+    ("tisa", 9), ("tasi", 9), ("samin", 8), ("sabi", 7), ("sadis", 6), ("semaniye", 8), ("semane", 8), ("seman", 8), ("seba", 7), ("sitte", 6),
     ("hamse", 5), ("hamis", 5), ("erbaa", 4), ("rabi", 4), ("selase", 3), ("salis", 3),
-    ("isnan", 2), ("isneyn", 2), ("sani", 2), ("ehad", 1), ("vahid", 1), ("hadi", 1),
+    ("isnan", 2), ("isneyn", 2), ("sani", 2), ("ehad", 1), ("vahid", 1), ("ihda", 1), ("evvel", 1), ("hadi", 1),
 ]
 
 
+NUMBERS = dict(AR_NUM_TOKENS + LATIN_NUM_TOKENS)
+PERIODS = {
+    "اوائل": "evail", "اوایل": "evail", "اواسط": "evasit", "اواخر": "evahir",
+    "غره": "gurre", "سلخ": "selh",
+}
+
+
 def _sum_written_numbers(fragment: str) -> int:
-    ar = _clean_ar(fragment)
-    digits = re.findall(r"[0-9٠-٩]{3,4}", ar)
-    if digits:
-        trans = digits[0].translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
-        return int(trans)
-
+    """Read a single, normalized number. Never silently skip an unreadable place."""
+    fragment = fragment.strip(" .،؛,")
+    if fragment.isdecimal():
+        return int(fragment)
+    fragment = re.sub(r"(ثلاث|ثلث|اربع|خمس|ست|سبع|ثمان|تسع)\s*ما?ئه\b", r"\1مائه", fragment)
+    fragment = re.sub(r"\b(dokuz|sekiz|yedi|alti) yuz\b", r"\1yuz", fragment)
+    words = fragment.split()
+    if not words or words[0] in ("و", "ve") or words[-1] in ("و", "ve"):
+        raise ValueError(f"Eksik sayı ibaresi: {fragment!r}")
     total = 0
-    # Strip definite article prefix 'ال' only on words longer than 3 chars (never strip 'الف' = 1000!)
-    raw_words = [w for w in re.split(r"[\s،؛,.ـ]+", ar) if w]
-    for w in raw_words:
-        if len(w) > 1 and w.startswith("و"):
-            w = w[1:]
-        if len(w) > 3 and w.startswith("ال"):
-            w = w[2:]
-        for tok, val in AR_NUM_TOKENS:
-            if w == tok or (len(tok) >= 5 and w.endswith(tok)):
-                total += val
-                break
-
-    if total == 0:
-        lf = _fold(fragment)
-        for tok, val in LATIN_NUM_TOKENS:
-            for m in re.finditer(r"\b" + re.escape(tok) + r"\b", lf):
-                total += val
+    places = set()
+    for i, word in enumerate(words):
+        if word in ("و", "ve"):
+            if words[i-1] in ("و", "ve"):
+                raise ValueError(f"Eksik sayı ibaresi: {fragment!r}")
+            continue
+        if word not in NUMBERS and word.startswith("و"):
+            word = word[1:]
+        if word not in NUMBERS and word.startswith("ال"):
+            word = word[2:]
+        if word.startswith("vel"):
+            word = word[3:]
+        if word not in NUMBERS:
+            raise ValueError(f"Sayı ibaresi tam çözümlenemedi: {fragment!r} ({word!r}).")
+        val = NUMBERS[word]
+        place = len(str(val))
+        if place in places:
+            raise ValueError(f"Aynı basamakta birden fazla sayı var: {fragment!r}.")
+        places.add(place)
+        total += val
     return total
 
 
-def parse_written_date(text: str) -> dict:
-    ar = _clean_ar(text)
-    lf = _fold(text)
+def _reign_periods(sultan):
+    return sultan.get("reigns", [[sultan["h_start"], sultan["h_end"]]])
 
-    # 1. Split into day/month section vs year section at 'سنه / لسنه / sene'
-    year_split = re.split(r"(?:لسنه|سنه|\bsene\b|\bli-sene\b)", ar if "سنه" in ar else lf, maxsplit=1)
-    if "سنه" in ar:
-        head_raw, year_raw = re.split(r"(?:لسنه|سنه)", ar, maxsplit=1)
-    elif len(year_split) == 2:
-        head_raw, year_raw = year_split
+
+def _sultans_in_year(year):
+    return [s for s in SULTANS if any(start <= year <= end for start, end in _reign_periods(s))]
+
+
+def _date_info(year: int, month: int, day) -> dict:
+    if not 699 <= year <= 1341:
+        raise ValueError(f"Hicrî yıl ({year}) desteklenen 699–1341 aralığı dışında.")
+    if not 1 <= month <= 12:
+        raise ValueError(f"Geçersiz Hicrî ay: {month}")
+    last = _hijri_month_len(year, month)
+    periods = {
+        "evail": (1, 10, "evâil (1–10)"),
+        "evasit": (11, 20, "evâsıt (11–20)"),
+        "evahir": (21, last, f"evâhir (21–{last})"),
+        "gurre": (1, 1, "gurre (1. gün)"),
+        "selh": (last, last, f"selh ({last}. son gün)"),
+    }
+    if isinstance(day, str) and day in periods:
+        start, end, label = periods[day]
     else:
-        raise ValueError("Tarih ibaresinde 'سنه / لسنه / sene' ayırıcısı bulunamadı.")
-
-    year = _sum_written_numbers(year_raw)
-    if not (650 <= year <= 1400):
-        raise ValueError(f"Çözümlenen Hicrî yıl ({year}) Osmanlı dönemi (699–1341) dışında; yazılı yıl ibaresini kontrol edin.")
-
-    # 2. Identify Hijri month in head_raw (search full text if needed)
-    month = None
-    for m_no, pats in AR_MONTH_PATTERNS:
-        if any((p in ar) or (p in lf) for p in pats):
-            month = m_no
-            break
-    if month is None:
-        raise ValueError("Tarih ibaresinde Hicrî ay adı tespit edilemedi.")
-
-    mlen = _hijri_month_len(year, month)
-
-    # 3. Identify day or 10-day period (evâil / evâsıt / evâhir / gurre / selh)
-    period_label = None
-    if "اوائل" in head_raw or "evail" in lf:
-        d_start, d_end, period_label = 1, 10, "evâil (1–10)"
-    elif "اواسط" in head_raw or "evasit" in lf:
-        d_start, d_end, period_label = 11, 20, "evâsıt (11–20)"
-    elif "اواخر" in head_raw or "evahir" in lf:
-        d_start, d_end, period_label = 21, mlen, f"evâhir (21–{mlen})"
-    elif "غره" in head_raw or "gurre" in lf:
-        d_start, d_end, period_label = 1, 1, "gurre (1. gün)"
-    elif "سلخ" in head_raw or "selh" in lf:
-        d_start, d_end, period_label = mlen, mlen, f"selh ({mlen}. son gün)"
-    else:
-        # Remove month name words from head_raw before parsing ordinal day
-        day_part = re.split(r"(?:من شهر|شهر|\bmin sehri\b|\bsehri\b)", head_raw)[0]
-        num_m = re.findall(r"\b([0-9٠-٩]{1,2})\b", day_part)
-        if num_m:
-            d_val = int(num_m[0].translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")))
-        else:
-            d_val = _sum_written_numbers(day_part)
-        if not (1 <= d_val <= mlen):
-            raise ValueError("Gün veya اوائل/اواسط/اواخر ibaresi çözümlenemedi.")
-        d_start = d_end = d_val
-        period_label = f"{d_val}. gün"
-
-    g_start = _hijri_to_greg(year, month, d_start)
-    g_end = _hijri_to_greg(year, month, d_end)
-    active_sultans = [s["id"] for s in SULTANS if s["h_start"] <= year <= s["h_end"]]
-
+        start = end = _integer(day, "gün")
+        label = f"{start}. gün"
     return {
-        "input": text,
         "hijri_year": year,
         "hijri_month": month,
         "hijri_month_name": HIJRI_MONTHS[month - 1],
-        "day_range": [d_start, d_end],
-        "period_label": period_label,
-        "gregorian_range": [g_start.isoformat(), g_end.isoformat()],
-        "reigning_sultans_in_year": active_sultans,
-        "lookalike_year_caution": "سبعین (70) ↔ تسعین (90) veya سبع (7) ↔ تسع (9) okuma ihtimalini Tuğra padişahıyla mutlaka doğrulayın." if (year % 100) // 10 in (7, 9) or (year % 10) in (7, 9) else None,
+        "day_range": [start, end],
+        "period_label": label,
+        "gregorian_range": [_hijri_to_greg(year, month, d).isoformat() for d in (start, end)],
+        "calendar_note": "Hesabî Hicrî takvimden geriye yürütülmüş Gregoryen takvime yaklaşık dönüşüm.",
+        "reigning_sultans_in_year": [s["id"] for s in _sultans_in_year(year)],
     }
 
 
-def find_sultan(query: str) -> list:
-    qk = _fold(query)
-    qr = _clean_ar(query)
+def parse_written_date(text: str) -> dict:
+    if re.search(r"-\s*\d", text):
+        raise ValueError("Tarih ibaresinde negatif veya aralıklı sayı kullanılamaz.")
+    phrase = " ".join(_fold(_clean_ar(text)).split())
+    if re.search(r"[\[\]?؟…]|\.\.\.", phrase):
+        raise ValueError("Tereddütlü veya eksik tarih ibaresini kesin tarihe çevirmeyin.")
+    parts = re.split(r"لسنه|سنه|\b(?:li\s*)?sene\b", phrase)
+    if len(parts) != 2:
+        raise ValueError("Tek bir tarih için bir 'سنه / لسنه / sene' ayırıcısı gerekli.")
+    head, year_raw = parts
+    year = _sum_written_numbers(year_raw)
+
+    # Isolate the month before reading ordinals: الاول in ربیع الاول is not a day.
+    # Allow joined Latin endings as in Saferi'l-hayr and Zi'l-ka'deti'ş-şerîfe.
+    ending = r"(?:t?[iu](?:[ls][a-z]+)?)?\b"
+    months = [(number, match) for number, names in AR_MONTH_PATTERNS
+              for match in re.finditer(r"\b(?:" + "|".join(names) + ")" + ending, head)]
+    if len(months) != 1:
+        raise ValueError("Tarih ibaresinde tek bir Hicrî ay adı bekleniyor.")
+    month, match = months[0]
+    trailing = head[match.end():].split()
+    if any(word.isdecimal() or word in NUMBERS or word in PERIODS or word in PERIODS.values() for word in trailing):
+        raise ValueError("Gün veya dönem ifadesini ay adından önce ve yalnızca bir kez yazın.")
+    day_part = head[:match.start()].strip()
+    day_part = re.sub(r"\b(?:تحریرا?|وصل|فی|الیوم|من|شهر|tahriren|vusile|fi|min|sehr[iu]?)\b", " ", day_part)
+    day_part = re.sub(r"\b(?:filyevmil|yevmil|filyevmi|fil)", "", day_part).strip()
+    if day_part in PERIODS:
+        day = PERIODS[day_part]
+    elif re.fullmatch(r"(evail|evasit|evahir|gurre|selh)i?", day_part):
+        day = day_part.rstrip("i")
+    else:
+        day = _sum_written_numbers(day_part)
+    info = _date_info(year, month, day)
+    info["input"] = text
+    info["lookalike_year_caution"] = (
+        "سبعین (70) ↔ تسعین (90) veya سبع (7) ↔ تسع (9) okumasını varsa tuğra ile karşılaştırın."
+        if (year % 100) // 10 in (7, 9) or year % 10 in (7, 9) else None
+    )
+    return info
+
+
+def find_sultan(query: str, *, exact: bool = False) -> list:
+    q = _fold(_clean_ar(query.strip()))
+    if not q:
+        return []
     hits = []
+    partial = []
     for s in SULTANS:
-        if (qk and (qk == _fold(s["id"]) or any(qk == _fold(a) for a in s["aliases"]))) or (qr and qr in _clean_ar(s["tugra"])):
+        names = [_fold(s["id"]), *s["aliases"]]
+        formula = _fold(_clean_ar(s["tugra"] or ""))
+        if q in names or q == formula or (" بن " in q and formula.startswith(q + " ")):
             hits.append(s)
-    if hits:
-        return hits
-    for s in SULTANS:
-        if (qk and (qk in _fold(s["id"]) or any(qk in _fold(a) for a in s["aliases"]))) or (qr and qr in _clean_ar(s["tugra"])):
-            hits.append(s)
-    return hits
+        elif any(q in name for name in names) or q in formula:
+            partial.append(s)
+    return hits if exact or hits else partial
+
+
+def _integer(value, label: str) -> int:
+    if type(value) is int or (isinstance(value, str) and value.isdecimal()):
+        return int(value)
+    raise ValueError(f"Hicrî {label} tam sayı olmalı: {value!r}")
 
 
 def _parse_hijri_spec(h_spec) -> dict:
     if not isinstance(h_spec, list) or len(h_spec) != 3:
         raise ValueError("hijri alanı [yıl, ay, gün_veya_evail/evasit/evahir] şeklinde 3 elemanlı olmalı.")
-    y, m, d = int(h_spec[0]), int(h_spec[1]), h_spec[2]
-    mlen = _hijri_month_len(y, m)
-    if isinstance(d, str):
-        dl = _fold(d)
-        if dl == "evail":
-            ds, de, lbl = 1, 10, "evâil (1–10)"
-        elif dl == "evasit":
-            ds, de, lbl = 11, 20, "evâsıt (11–20)"
-        elif dl == "evahir":
-            ds, de, lbl = 21, mlen, f"evâhir (21–{mlen})"
-        elif dl == "gurre":
-            ds, de, lbl = 1, 1, "gurre (1)"
-        elif dl == "selh":
-            ds, de, lbl = mlen, mlen, f"selh ({mlen})"
-        else:
-            ds = de = int(d)
-            lbl = f"{ds}. gün"
-    else:
-        ds = de = int(d)
-        lbl = f"{ds}. gün"
-    gs, ge = _hijri_to_greg(y, m, ds), _hijri_to_greg(y, m, de)
-    return {
-        "hijri_year": y,
-        "hijri_month": m,
-        "hijri_month_name": HIJRI_MONTHS[m - 1],
-        "day_range": [ds, de],
-        "period_label": lbl,
-        "gregorian_range": [gs.isoformat(), ge.isoformat()],
-        "reigning_sultans_in_year": [s["id"] for s in SULTANS if s["h_start"] <= y <= s["h_end"]],
-    }
+    y, m, d = h_spec
+    if isinstance(d, str) and d.strip().isalpha():
+        d = _fold(d.strip())
+    return _date_info(_integer(y, "yıl"), _integer(m, "ay"), d)
 
 
 def audit_divani_document(payload: dict) -> dict:
     if not isinstance(payload, dict):
         raise ValueError("Denetim girdisi bir JSON nesnesi olmalı.")
-    genre = str(payload.get("genre", "")).strip().lower()
+    for field in ("has_nisan_formula", "has_tugra"):
+        if field in payload and not isinstance(payload[field], bool):
+            raise ValueError(f"{field} alanı true veya false olmalı.")
+    for field in ("genre", "written_date", "tugra_sultan", "recipient_rank", "elkab", "dua"):
+        if field in payload and (not isinstance(payload[field], str) or not payload[field].strip()):
+            raise ValueError(f"{field} alanı boş olmayan bir metin olmalı.")
+    genre = payload.get("genre", "").strip().lower()
     if genre and genre not in VALID_GENRES:
         raise ValueError(f"Bilinmeyen belge türü: {genre}. Geçerli türler: {sorted(VALID_GENRES)}")
+    if "written_date" in payload and "hijri" in payload:
+        raise ValueError("Tek tarih kaynağı verin: written_date veya hijri.")
+    if "tugra_sultan" in payload and payload.get("has_tugra") is False:
+        raise ValueError("has_tugra false iken tugra_sultan verilemez.")
 
-    report = {"genre": genre or None, "checks": [], "assumptions": [], "all_passed": True}
+    checks, assumptions = [], []
+
+    def record(name, diagnostics, **details):
+        checks.append({"check": name, **details, "passed": not diagnostics, "diagnostics": diagnostics})
 
     date_info = None
     if "written_date" in payload:
-        date_info = parse_written_date(str(payload["written_date"]))
-        report["checks"].append({
-            "check": "written_date_parsed",
-            "hijri_year": date_info["hijri_year"],
-            "hijri_month": f"{date_info['hijri_month']} ({date_info['hijri_month_name']})",
-            "period": date_info["period_label"],
-            "gregorian_range": date_info["gregorian_range"],
-            "passed": True,
-            "diagnostics": [],
-        })
+        date_info = parse_written_date(payload["written_date"])
     elif "hijri" in payload:
         date_info = _parse_hijri_spec(payload["hijri"])
-        report["checks"].append({
-            "check": "hijri_date_valid",
-            "hijri_year": date_info["hijri_year"],
-            "hijri_month": f"{date_info['hijri_month']} ({date_info['hijri_month_name']})",
-            "period": date_info["period_label"],
-            "gregorian_range": date_info["gregorian_range"],
-            "passed": True,
-            "diagnostics": [],
-        })
+    if date_info:
+        year = date_info["hijri_year"]
+        candidates = date_info["reigning_sultans_in_year"]
+        record("written_date_parsed" if "written_date" in payload else "hijri_date_valid", [],
+               hijri_year=year, hijri_month=f"{date_info['hijri_month']} ({date_info['hijri_month_name']})",
+               period=date_info["period_label"], day_range=date_info["day_range"],
+               gregorian_range=date_info["gregorian_range"], calendar_note=date_info["calendar_note"],
+               reigning_sultans_in_year=candidates)
+        if len(candidates) > 1:
+            assumptions.append(f"H. {year} bir geçiş yılı. Yıl denetimi gün düzeyinde ayrım yapamaz: {', '.join(candidates)}.")
+        elif not candidates:
+            assumptions.append(f"H. {year} için tabloda padişah kaydı bulunmuyor.")
 
-    if "tugra_sultan" in payload and date_info is not None:
-        s_hits = find_sultan(str(payload["tugra_sultan"]))
-        if not s_hits:
-            raise ValueError(f"Tuğra padişahı tanınmadı: {payload['tugra_sultan']}")
-        sultan = s_hits[0]
-        yr = date_info["hijri_year"]
-        ok_s = (sultan["h_start"] <= yr <= sultan["h_end"])
-        diags = []
-        if not ok_s:
-            report["all_passed"] = False
-            diags.append(
-                f"ANAKRONİZM: {sultan['id']} saltanatı H. {sultan['h_start']}–{sultan['h_end']} arasındadır; okunan yıl H. {yr} (o yıldaki padişah: {date_info['reigning_sultans_in_year']}). "
-                "Yazılı tarihte سبعین (70) ↔ تسعین (90), سبعمائه (700) ↔ تسعمائه (900) veya Tuğra kürsüsündeki baba adını yeniden kontrol edin!"
-            )
-        report["checks"].append({
-            "check": "tugra_sultan_reign_sync",
-            "sultan": sultan["id"],
-            "sultan_hijri_reign": [sultan["h_start"], sultan["h_end"]],
-            "tugra_formula": sultan["tugra"],
-            "document_hijri_year": yr,
-            "passed": ok_s,
-            "diagnostics": diags,
-        })
+    if "tugra_sultan" in payload:
+        query = payload["tugra_sultan"]
+        hits = find_sultan(query, exact=True)
+        if len(hits) != 1:
+            options = [s["id"] for s in find_sultan(query)]
+            raise ValueError(f"Tuğra sahibi kesin belirlenemedi: {query}. Tam ad ve sıra numarası kullanın. Adaylar: {options}")
+        sultan = hits[0]
+        if not sultan["tugra"]:
+            raise ValueError(f"{sultan['id']} için belgelenmiş bir tuğra örneği yok.")
+        if date_info:
+            periods = _reign_periods(sultan)
+            diagnostics = []
+            if sultan["id"] not in candidates:
+                bounds = ", ".join(f"{start}–{end}" for start, end in periods)
+                diagnostics.append(
+                    f"ANAKRONİZM: H. {year}, {sultan['id']} saltanat aralığı dışında (H. {bounds}). "
+                    "Yılın sayı kelimelerini ve tuğradaki baba adını yeniden inceleyin."
+                )
+            record("tugra_sultan_reign_sync", diagnostics, sultan=sultan["id"],
+                   sultan_hijri_reign=[sultan["h_start"], sultan["h_end"]], sultan_hijri_periods=periods,
+                   tugra_formula=sultan["tugra"], document_hijri_year=year)
+        else:
+            assumptions.append("Tarih verilmediği için tuğra ile saltanat yılı karşılaştırılamadı.")
 
-    if genre in ("ferman", "berat") and "has_nisan_formula" in payload:
-        has_n = bool(payload["has_nisan_formula"])
-        ok_n = (has_n is True) if genre == "berat" else (has_n is False)
-        if not ok_n:
-            report["all_passed"] = False
-        report["checks"].append({
-            "check": "berat_vs_ferman_nisan_rule",
-            "genre": genre,
-            "has_nisan_formula": has_n,
-            "passed": ok_n,
-            "diagnostics": [] if ok_n else [
-                "'نشان شریف عالی‌شان...' unvân/nişân rüknü varsa belge Ferman değil Berat'tır; doğrudan Elkâb ile başlıyorsa Ferman/Hüküm'dür."
-            ],
-        })
+    if genre in ("ferman", "berat", "mulkname") and "has_nisan_formula" in payload:
+        has_n = payload["has_nisan_formula"]
+        diagnostics = []
+        if genre == "ferman" and has_n:
+            diagnostics.append("Nişân formülü klasik ferman başlangıcıyla uyuşmuyor. Tevcih veya temlîk ibaresini kontrol edin.")
+        elif genre != "ferman" and not has_n:
+            diagnostics.append("Klasik nişân başlangıcı görülmedi. Diğer başlangıçları, tevcih ibaresini ve suret olasılığını inceleyin.")
+        record("berat_vs_ferman_nisan_rule", diagnostics, genre=genre, has_nisan_formula=has_n)
 
-    if genre == "muhimme" and payload.get("has_tugra") is True:
-        report["all_passed"] = False
-        report["checks"].append({
-            "check": "muhimme_no_tugra_rule",
-            "passed": False,
-            "diagnostics": ["Mühimme defteri kayıtları merkezdeki suret kütüğüdür; üzerlerinde tuğra bulunmaz (tuğra varsa müstakil ferman/berattır)."],
-        })
-    elif genre == "buyuruldu" and payload.get("has_tugra") is True:
-        report["all_passed"] = False
-        report["checks"].append({
-            "check": "buyuruldu_pence_not_tugra_rule",
-            "passed": False,
-            "diagnostics": ["Buyurulduda padişah tuğrası bulunmaz; sadrazam/vezir/beylerbeyi Pençesi ve Sahh işareti bulunur."],
-        })
+    has_tugra = payload.get("has_tugra")
+    if "tugra_sultan" in payload:
+        has_tugra = True
+    if has_tugra is not None and (genre in REGISTER_GENRES or genre == "buyuruldu"):
+        if genre == "buyuruldu":
+            name = "buyuruldu_pence_not_tugra_rule"
+            message = "Buyurulduda padişah tuğrası beklenmez. Pençe, imza veya mühür olasılığını kontrol edin."
+        else:
+            name = f"{genre}_no_tugra_rule"
+            message = "Defterdeki hüküm suretinde tuğra beklenmez. Kaydın sınırlarını ve belge türünü kontrol edin."
+        record(name, [message] if has_tugra else [], has_tugra=has_tugra)
 
-    if "recipient_rank" in payload and ("elkab" in payload or "dua" in payload):
-        rk = str(payload["recipient_rank"]).strip().lower()
-        if rk not in RANK_DUA_RULES:
-            raise ValueError(f"Bilinmeyen recipient_rank: {rk}. Geçerli anahtarlar: {sorted(RANK_DUA_RULES)}")
-        markers = RANK_DUA_RULES[rk]
-        combined = _clean_ar(str(payload.get("elkab", "")) + " " + str(payload.get("dua", "")))
-        cf = _fold(combined)
-        ok_r = any((_clean_ar(m) in combined) or (_fold(m) in cf) for m in markers)
-        if not ok_r:
-            report["all_passed"] = False
-        report["checks"].append({
-            "check": "elkab_dua_rank_consistency",
-            "recipient_rank": rk,
-            "passed": ok_r,
-            "diagnostics": [] if ok_r else [f"'{rk}' makamı için beklenen klasik elkâb/duâ işaretleri ({markers[:3]}) okunan metinde bulunamadı."],
-        })
+    if "recipient_rank" in payload:
+        rank = payload["recipient_rank"].strip().lower()
+        if rank not in RANK_DUA_RULES:
+            raise ValueError(f"Bilinmeyen recipient_rank: {rank}. Geçerli anahtarlar: {sorted(RANK_DUA_RULES)}")
+        diagnostics = []
+        fields = [key for key in ("elkab", "dua") if key in payload]
+        for field in fields:
+            markers = RANK_DUA_RULES[rank][field]
+            observed = "".join(_fold(_clean_ar(payload[field])).split())
+            if not any("".join(_fold(marker).split()) in observed for marker in markers):
+                diagnostics.append(f"{field}: {rank} için beklenen kalıp bulunamadı. Örnek: {markers[0]}")
+        if fields:
+            record("elkab_dua_rank_consistency", diagnostics, recipient_rank=rank, checked_fields=fields)
+        else:
+            assumptions.append("Makamı sınamak için elkab veya dua gerekli.")
+    elif "elkab" in payload or "dua" in payload:
+        assumptions.append("recipient_rank verilmediği için elkâb ve duâ sınanamadı.")
 
-    if not report["checks"]:
-        report["all_passed"] = False
-        report["assumptions"].append("Denetlenecek tarih, tuğra veya rükün alanı verilmedi.")
-    return report
+    if not checks:
+        assumptions.append("Uygulanabilecek denetim bulunamadı.")
+    return {"genre": genre or None, "checks": checks, "assumptions": assumptions,
+            "all_passed": bool(checks) and all(check["passed"] for check in checks)}
 
 
 def main():
@@ -436,7 +449,7 @@ def main():
             q = args.query.strip()
             if q.isdigit():
                 yr = int(q)
-                res = [s for s in SULTANS if s["h_start"] <= yr <= s["h_end"]]
+                res = _sultans_in_year(yr)
             elif q:
                 res = find_sultan(q)
             else:
